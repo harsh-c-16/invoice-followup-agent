@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-up workspace</title>
+<style>
+:root { --ink:#1c2430; --soft:#5d6878; --line:#dfe3e8; --bg:#f5f6f8; --card:#fff; --accent:#1f5fbf;
+  --red:#b3261e; --amber:#8a5300; --green:#1c6b3c; }
+* { box-sizing:border-box }
+body { margin:0; font:15px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--bg) }
+header { background:var(--card); border-bottom:1px solid var(--line) }
+.wrap { max-width:1120px; margin:0 auto; padding:0 20px }
+.top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding-top:14px; padding-bottom:10px }
+h1 { font-size:18px; margin:0; flex:1 }
+h2 { font-size:16px; margin:24px 0 8px } h2 .small { font-weight:400; margin-left:6px }
+.clock { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.clock b { font-variant-numeric:tabular-nums }
+nav { display:flex; gap:4px }
+nav a { padding:9px 14px; color:var(--soft); text-decoration:none; border-bottom:3px solid transparent }
+.bar { display:flex; justify-content:space-between; align-items:center }
+.settings { position:relative } .settings summary { list-style:none; padding:5px 12px; border:1px solid var(--line); border-radius:6px; color:var(--soft) }
+.settings summary::-webkit-details-marker { display:none } .settings[open] summary { background:var(--bg) }
+.settings .panel { position:absolute; right:0; top:calc(100% + 6px); z-index:1; width:290px; padding:0 14px; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 6px 20px #1c243022 }
+.settings form { padding:14px 0 } .settings form + form { border-top:1px solid var(--line) } .settings form div { margin-top:8px }
+nav a.on { color:var(--ink); font-weight:600; border-color:var(--accent) }
+.count { background:var(--red); color:#fff; border-radius:10px; padding:1px 7px; font-size:12px }
+main { padding-top:8px; padding-bottom:60px }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px }
+.row { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline }
+.row .due { margin-left:auto } .row .amount { min-width:96px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums }
+.soft { color:var(--soft) } .small { font-size:13px }
+.card { padding:12px 16px }
+.said { margin:4px 0; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden }
+.why { color:var(--amber) } .status { margin:4px 0 2px; overflow-wrap:anywhere }
+.history { list-style:none; margin:12px 0 0; padding:0; border-top:1px solid var(--line); font-size:14px }
+.history li { display:grid; grid-template-columns:104px 76px minmax(0,1fr); gap:12px; padding:8px 0; border-bottom:1px solid var(--line); align-items:baseline }
+.log { margin:0; background:var(--card); border:1px solid var(--line); border-radius:8px } .log li { grid-template-columns:48px 180px 76px minmax(0,1fr); padding:8px 16px }
+.log li:last-child { border-bottom:0 } #filter { width:100%; max-width:420px; margin-top:20px } .problem { color:var(--red) } .change { color:var(--ink) }
+.history time { color:var(--soft); font-variant-numeric:tabular-nums } .history b { font-weight:600 }
+.words { white-space:pre-line; overflow-wrap:anywhere } .Customer { color:var(--accent) }
+@media (max-width:600px) { .history li { grid-template-columns:auto 1fr; gap:2px 12px } .history li .words { grid-column:1/-1 } }
+.foot { display:flex; flex-wrap:wrap; gap:0 12px; align-items:center } .foot form { flex:1; margin-top:8px } .foot > details { margin-top:8px }
+.foot > details[open] { flex-basis:100% }
+[hidden] { display:none !important }
+.pill { font-size:12px; font-weight:600; border-radius:4px; padding:2px 8px; background:#e8ebef; white-space:nowrap }
+.disputed,.promise_passed,.error,.bounce { background:#fbe9e7; color:var(--red) }
+.confirming,.no_reply,.flag,.email { background:#fdf1dc; color:var(--amber) }
+.paid,.promised { background:#e2f3e8; color:var(--green) }
+.sent,.reply { background:#e5eefa; color:var(--accent) }
+form.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px }
+button,input,select { font:inherit; padding:6px 12px; border:1px solid #b9c1cb; border-radius:6px; background:#fff; color:inherit }
+button { cursor:pointer } button:hover { background:var(--bg) }
+button.main { background:var(--accent); border-color:var(--accent); color:#fff }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+input[name=note],input[name=reason] { flex:1; min-width:180px } input[name=amount] { width:120px }
+input[name=day_seconds] { width:80px }
+.tablebox { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:8px }
+table { width:100%; border-collapse:collapse }
+@media (min-width:900px) { .invoices { table-layout:fixed } .invoices td { overflow-wrap:anywhere } .invoices th:nth-child(1) { width:90px } .invoices th:nth-child(2) { width:190px } .invoices th:nth-child(3) { width:120px }
+  .invoices th:nth-child(4) { width:115px } .invoices th:nth-child(5) { width:190px } .invoices th:nth-child(7) { width:105px } }
+.invoices form { position:relative; width:335px; margin:8px 0 4px calc(100% - 335px); padding:14px; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 6px 20px #1c243022 }
+th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top }
+th { font-size:13px; color:var(--soft) } td.num,th.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
+.notice { padding:10px 14px; border-radius:8px; margin:12px 0; background:#fdf1dc; color:var(--amber) }
+.empty { color:var(--soft); padding:18px 0 }
+details summary { cursor:pointer; color:var(--accent); font-size:13px }
+</style>
+</head>
+<body>
+{% macro pay(i, amount) %}
+  <label class="small">Rs <input name="amount" aria-label="Amount received" value="{{ amount }}" data-owed="{{ i.outstanding }}" inputmode="numeric"></label>
+  <label class="small short" {% if amount >= i.outstanding %}hidden{% endif %}><input type="checkbox" name="settles"> Nothing more is owed (e.g. TDS deducted)</label>
+{% endmacro %}
+{% macro head(i) %}<div class="row"><strong>{{ i.customer }}</strong><span>{{ i.invoice_no }}</span>
+  <span class="due soft small">Due {{ i.due_date|day }}, <b>{{ i.due_date|days_before(now) }} days overdue</b></span><span class="amount">Rs {{ inr(i.outstanding) }}</span></div>{% endmacro %}
+{% macro contact(h) %}<div class="small soft">{% if h.replied %}Last reply <b>{{ h.replied|moment }}</b>{% else %}Has never replied{% endif %}
+  · {{ h.sent|length }} email{{ 's' if h.sent|length != 1 }} sent{% if h.sent %}, last <b>{{ h.sent[0]|moment }}</b>{% endif %}</div>{% endmacro %}
+{% macro what(e) %}<b class="{{ e.who }}">{{ e.who }}</b><div class="words {{ 'problem' if e.kind in ('error', 'bounce') }}">{{ e.text }}{% for w in e.why %}<div class="small soft">{% if ' → ' in w %}<b class="change">{{ w.partition('. ')[0] }}</b>{{ '. ' if '. ' in w }}{{ w.partition('. ')[2] }}{% else %}{{ w }}{% endif %}</div>{% endfor %}</div>{% endmacro %}
+{% macro timeline(h) %}<ol class="history">{% for e in h.events %}
+  <li><time>{{ e.at|moment }}</time>{{ what(e) }}</li>{% endfor %}</ol>{% endmacro %}
+{% macro hidden(i) %}<input type="hidden" name="version" value="{{ i.version }}"><input type="hidden" name="tab" value="{{ tab }}">{% endmacro %}
+
+<header><div class="wrap">
+  <div class="top">
+    <h1>Follow-up workspace</h1>
+    <div class="clock" id="clock">
+      <span>Agent date <b>{{ now.strftime('%a %d %b %Y, %H:%M') }}</b></span>
+      <form method="post" action="/clock" class="clock"><input type="hidden" name="tab" value="{{ tab }}">
+        <button name="action" value="toggle" {% if paused %}class="main"{% endif %}>{{ ('Resume' if started else 'Start chasing') if paused else 'Pause' }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="bar"><nav id="nav">
+    <a href="/?tab=attention" class="{{ 'on' if tab=='attention' }}">Needs attention {% if waiting or checks %}<span class="count">{{ waiting|length + checks|length }}</span>{% endif %}</a>
+    <a href="/?tab=invoices" class="{{ 'on' if tab=='invoices' }}">All invoices</a>
+    <a href="/?tab=activity" class="{{ 'on' if tab=='activity' }}">Activity</a>
+  </nav>
+  <details class="settings"><summary>Settings</summary><div class="panel">
+    <form method="post" action="/clock" id="jump"><input type="hidden" name="tab" value="{{ tab }}">
+      <button name="action" value="jump" {% if not upcoming %}disabled{% endif %}>Jump to next event{% if upcoming %} ({{ upcoming.strftime('%d %b') }}){% endif %}</button>
+    </form>
+    <form method="post" action="/clock" class="clock"><input type="hidden" name="tab" value="{{ tab }}">
+      <label class="small">1 day = <input name="day_seconds" value="{{ day_seconds|round|int }}" inputmode="numeric"> seconds</label>
+      <button name="action" value="speed">Set</button>
+    </form>
+    {% if day_seconds < 86400 %}<form method="post" action="/clock" onsubmit="return confirm('Start over? This deletes every reply, payment and activity of this run.')">
+      <button name="action" value="start_over">Start over</button>
+      <div class="soft small">Clears this run and puts every invoice back to the beginning.</div>
+    </form>{% endif %}
+  </div></details>
+  </div>
+</div></header>
+
+<main class="wrap" id="main">
+{% if message %}<div class="notice" role="alert">{{ message }}</div>{% endif %}
+{% if last_error %}<div class="notice" role="alert">The agent has a problem and is retrying: {{ last_error }}</div>{% endif %}
+
+{% if tab == 'attention' %}
+  {% if not (waiting or checks or flagged) %}<p class="empty">Nothing needs you right now.</p>{% endif %}
+
+  {% if checks %}<h2>Replies to sort</h2>
+  <p class="soft small">The agent wasn't sure about these. Emails to the customer wait until you sort them.</p>
+  {% for r in checks %}
+  <div class="card">
+    <div class="row"><strong>{{ r.customer or r.sender }}</strong>{% if not r.hints %}<span class="soft">{{ r.subject }}</span>{% endif %}</div>
+    <p class="said">“{{ r.body|trim }}” <span class="soft small">{{ r.received_at|moment }}</span></p>
+    {% if r.attachments %}<div class="small soft">Attached: {{ r.attachments }}</div>{% endif %}
+    <div class="small why">{{ r.note[:1]|upper }}{{ r.note[1:] }}</div>
+    <form method="post" action="/reply/{{ r.id }}" class="actions"><input type="hidden" name="tab" value="attention">
+      {% for i in invoices if not r.customer or i.customer == r.customer %}
+        {% if r.customer or not r.hints or i.invoice_no in r.hints.split(', ') %}
+        <label><input type="checkbox" name="invoice" value="{{ i.invoice_no }}" {% if i.invoice_no in r.hints.split(', ') %}checked{% endif %}> {{ i.invoice_no }} <span class="soft small">{% if not r.customer %}{{ i.customer }}, {% endif %}Rs {{ inr(i.outstanding) }}</span></label>
+        {% endif %}
+      {% endfor %}
+      <select name="type" aria-label="What the reply means" required>
+        <option value="">What does it mean?</option>
+        <option value="promise">Promises to pay</option><option value="dispute">Disputes</option>
+        <option value="paid">Says paid</option><option value="other">Anything else</option></select>
+      <label class="small" data-for="promise" hidden>By <input type="date" name="date"></label>
+      <input name="amount" data-for="promise paid" hidden placeholder="Amount" aria-label="Amount" inputmode="numeric">
+      <input name="reason" data-for="dispute" hidden placeholder="Reason" aria-label="Reason">
+      <button class="main">Save</button>
+      <button name="dismiss" value="1" formnovalidate>Ignore this reply</button>
+    </form>
+  </div>{% endfor %}{% endif %}
+
+  {% for status, group in waiting|groupby('status') %}
+  <h2><span class="pill {{ status }}">{{ LABELS[status] }}</span> <span class="soft small">{{ TODO[status] }}</span></h2>
+  {% for i in group %}
+  {% set h = history[i.invoice_no] %}
+  <div class="card">
+    {{ head(i) }}
+    <div class="status">{{ i.reason }}</div>
+    {% if i.dispute and i.status != 'disputed' %}<div class="small why">Earlier dispute, still open: {{ i.dispute }}</div>{% endif %}
+    {% if i.broken_promises > 1 %}<div class="small why">Broken promises so far: {{ i.broken_promises }}</div>{% endif %}
+    {% if i.flag and (not h.flag_is_new or ';' in i.flag or i.flag.startswith(OWN_FLAGS)) %}<div class="small why">Also: {{ i.flag }}</div>{% endif %}
+    {{ contact(h) }}
+    <div class="foot">
+    <form method="post" action="/invoice/{{ i.invoice_no }}" class="actions">{{ hidden(i) }}
+      {% if i.status == 'confirming' %}
+        <button class="main" name="action" value="received">Payment received</button>
+        <button name="action" value="not_received">Not received, resume chasing</button>
+        {{ pay(i, [i.claimed or i.outstanding, i.outstanding]|min) }}
+      {% elif i.status == 'disputed' %}
+        <button class="main" name="action" value="resolve">Resolved, resume chasing</button>
+        <button name="action" value="close">Close invoice</button>
+        <input name="note" placeholder="Note (optional)" aria-label="Note">
+      {% else %}
+        <button class="main" name="action" value="resume">Resume chasing</button>
+        <button name="action" value="close">Close with note</button>
+        <input name="note" placeholder="Note (needed to close)" aria-label="Note">
+      {% endif %}
+    </form>
+    <details><summary>More</summary>
+      {{ timeline(h) }}
+      {% if i.status != 'confirming' %}<form method="post" action="/invoice/{{ i.invoice_no }}" class="actions">{{ hidden(i) }}
+        <button name="action" value="received">Record a payment</button>{{ pay(i, i.outstanding) }}</form>{% endif %}
+    </details>
+    </div>
+  </div>{% endfor %}{% endfor %}
+
+  {% if flagged %}<h2>Worth a look <span class="soft small">Chasing continues, but the customer asked for something only a person can do</span></h2>
+  {% for i in flagged %}
+  <div class="card">
+    {{ head(i) }}
+    <div class="status">{{ i.flag }}</div>
+    {{ contact(history[i.invoice_no]) }}
+    <div class="foot">
+    <form method="post" action="/invoice/{{ i.invoice_no }}" class="actions">{{ hidden(i) }}<button name="action" value="clear_flag">Done, remove from list</button></form>
+    <details><summary>More</summary>{{ timeline(history[i.invoice_no]) }}</details>
+    </div>
+  </div>{% endfor %}{% endif %}
+
+{% elif tab == 'invoices' %}
+  {% for title, group, open in (('Open', open_ones, True), ('Paid or closed', finished, False)) if group or open %}
+  <h2>{{ title }} <span class="soft small">{{ group|length }} invoice{{ 's' if group|length != 1 }}{% if open %}, Rs {{ inr(group|sum(attribute='outstanding')) }} outstanding{% endif %}</span></h2>
+  {% if not group %}<p class="empty">Every invoice is paid or closed.</p>{% else %}
+  <div class="tablebox"><table class="invoices">
+    <tr><th>Invoice</th><th>Customer</th><th class="num">{{ 'Outstanding' if open else 'Amount' }}</th><th>Due</th><th>Status</th><th>Why</th><th>{{ 'Payment' if open }}</th></tr>
+    {% for i in group %}<tr>
+      <td style="white-space:nowrap">{{ i.invoice_no }}</td><td>{{ i.customer }}</td>
+      <td class="num">{{ inr(i.outstanding if open else i.amount) }}{% if open and i.outstanding != i.amount %}<div class="small soft">of {{ inr(i.amount) }}</div>{% endif %}</td>
+      <td style="white-space:nowrap">{{ i.due_date|day }}</td>
+      <td><span class="pill {{ i.status }}">{{ LABELS[i.status] }}</span></td>
+      <td>{% if i.status == 'chasing' %}{{ i.next_step }} of {{ steps|length }} emails sent{% if i.next_step and due[i.invoice_no] %}, next {{ due[i.invoice_no].strftime('%d %b') }}{% endif %}
+          {% else %}{{ i.reason }}{% endif %}
+          {% if i.flag %}<div class="small">Flag: {{ i.flag }}</div>{% endif %}</td>
+      <td>{% if open %}<details><summary>Record</summary>
+        <form method="post" action="/invoice/{{ i.invoice_no }}" class="actions">{{ hidden(i) }}{{ pay(i, i.outstanding) }}
+        <button name="action" value="received">Record payment</button></form></details>{% endif %}</td>
+    </tr>{% endfor %}
+  </table></div>{% endif %}{% endfor %}
+
+{% else %}
+  {% if not activity %}<p class="empty">Nothing yet. Press Start chasing.</p>{% else %}
+  <input id="filter" type="search" placeholder="Filter by invoice, customer or word" aria-label="Filter the activity">
+  {% for day, group in activity|groupby('day')|reverse %}<section><h2>{{ day|weekday }}</h2>
+  <ol class="history log">{% for e in group %}
+    <li><time>{{ e.at[11:16] }}</time><div><b>{{ e.invoice_no or '' }}</b><div class="soft small">{{ e.customer or '' }}</div></div>{{ what(e) }}</li>{% endfor %}</ol></section>{% endfor %}
+  {% endif %}
+{% endif %}
+</main>
+<script>
+// Only show the fields that matter for what was chosen or typed
+document.addEventListener('input', e => {
+  if (e.target.id === 'filter') {
+    const word = e.target.value.trim().toLowerCase();
+    for (const li of document.querySelectorAll('.log li')) li.hidden = !li.textContent.toLowerCase().includes(word);
+    for (const day of document.querySelectorAll('section')) day.hidden = !day.querySelector('li:not([hidden])');
+  }
+  const form = e.target.form;
+  if (e.target.name === 'type')
+    for (const f of form.querySelectorAll('[data-for]')) f.hidden = !f.dataset.for.split(' ').includes(e.target.value);
+  if (e.target.dataset.owed) {
+    const short = form.querySelector('.short');
+    short.hidden = !(Number(e.target.value.replace(/,/g, '')) < Number(e.target.dataset.owed));
+    if (short.hidden) short.querySelector('input').checked = false;
+  }
+});
+// The payment form opens below the reason next to it, not over it
+document.addEventListener('toggle', e => {
+  const row = e.target.closest('.invoices tr');
+  if (!row || !e.target.open) return;
+  const reason = document.createRange();
+  reason.selectNodeContents(row.cells[5]);
+  const gap = reason.getBoundingClientRect().bottom - e.target.querySelector('summary').getBoundingClientRect().bottom;
+  e.target.querySelector('form').style.marginTop = Math.max(0, gap) + 8 + 'px';
+}, true);
+// Refresh every 3 seconds, but never while someone is filling in a form or reading something they opened
+const unsaved = () => [...document.querySelectorAll('input,select')].some(e =>
+  e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.tagName === 'SELECT' ? e.selectedIndex > 0 : e.value !== e.defaultValue);
+// A click anywhere else closes the settings
+document.addEventListener('click', e => {
+  const box = document.querySelector('.settings[open]');
+  if (box && !box.contains(e.target)) box.open = false;
+});
+// Keep it open after a jump or a new speed, which reload the page
+const settings = document.querySelector('.settings');
+settings.addEventListener('submit', e => { if (e.submitter.value !== 'start_over') sessionStorage.settings = 1; });
+settings.open = !!sessionStorage.settings;
+delete sessionStorage.settings;
+setInterval(async () => {
+  if (unsaved() || document.hidden || document.querySelector('#main details[open]')) return;
+  if (document.activeElement && document.activeElement.matches('input,select')) return;
+  try {
+    const url = new URL(location); url.searchParams.delete('message');
+    const page = new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html');
+    if (unsaved() || document.querySelector('#main details[open]')) return;
+    if (page.querySelector('style').textContent !== document.querySelector('style').textContent) return location.reload();
+    const notice = document.querySelector('#main > .notice');
+    for (const id of ['clock', 'nav', 'jump', 'main']) document.getElementById(id).replaceWith(page.getElementById(id));
+    if (notice && location.search.includes('message=')) document.getElementById('main').prepend(notice);
+  } catch (e) { /* server restarting */ }
+}, 3000);
+</script>
+</body>
+</html>
